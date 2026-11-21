@@ -1,4 +1,4 @@
-> **Archived.** This skill was removed from the plugin in v1.3.0 and is no longer maintained. Nothing replaces it: the agent works through a merge or rebase conflict without a dedicated skill. The page stays up for reference.
+> **Archived.** This skill was removed from this repo in v1.3.0 and is no longer maintained. Nothing replaces it: the agent works through a merge or rebase conflict without a dedicated skill. The page stays up for reference.
 
 ## What it does
 
@@ -8,7 +8,7 @@ It refuses to treat a conflict as a text problem. Before touching a hunk it trac
 
 ## When to reach for it
 
-Type `/resolving-merge-conflicts`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when a task fits.
+Type `$resolving-merge-conflicts`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it on its own when a task fits.
 
 Reach for it when git has already stopped on conflicts it could not resolve itself. It is scoped to the conflict in front of you, not to anything either side of it:
 
@@ -26,7 +26,7 @@ You cannot preserve an intent you have not read. So the work starts in the histo
 
 ## Common questions
 
-**Claude Code already resolves conflicts pretty well on its own. Why does this need a skill?**
+**The agent already resolves conflicts pretty well on its own. Why does this need a skill?**
 
 The added value is the "find the primary sources" and "run feedback loops" steps, which you otherwise have to prompt by hand every time. An unprompted agent will usually produce a plausible resolution from the diff alone and stop there. The skill's value is the two steps it will not let the agent skip: reading why each side exists, and running the checks afterwards. That is a small gain over a good [model](https://www.aihero.dev/ai-coding-dictionary/model), and that is intended. At least one reader has predicted this is a whole skill that becomes a no-op as models improve.
 
