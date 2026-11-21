@@ -22,4 +22,4 @@ Listing the two promoted buckets gives each skill a flat name equal to its folde
 
 ## Replaces ADR 0002
 
-ADR 0002, "Ship the skill set as a native Claude Code plugin; defer a native Codex plugin", decided to distribute the promoted set as a native plugin whose manifest listed each promoted skill. This ADR replaces that decision. The plugin manifests and ADR 0002 are deleted, and the bucket folders themselves now decide what loads. The invariants ADR 0002 created (a manifest entry for every promoted skill, and a manifest version kept equal to the `package.json` version) no longer apply.
+This repo was originally written for Claude Code and Codex. ADR 0002 decided to distribute the promoted set as a native plugin whose manifest listed each promoted skill. This ADR replaces that decision. The plugin manifests and ADR 0002 are deleted, and the bucket folders themselves now decide what loads. The invariants ADR 0002 created (a manifest entry for every promoted skill, and a manifest version kept equal to the `package.json` version) no longer apply.
