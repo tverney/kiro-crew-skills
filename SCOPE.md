@@ -7,13 +7,14 @@ This repo is the set of skills I use every day. It is curated: ideas are welcome
 An idea or feedback issue stays open only if it clears **both** parts:
 
 1. **Observed failure.** It describes something that went wrong in a real session: what you ran, what the skill did, what you expected. A hypothetical improvement ("it would be better if...") does not clear this part.
-2. **Fits the philosophy.** It does not match anything in [`.out-of-scope/`](./.out-of-scope/) or a past rejection, and it is not a config option, a harness-specific branch, or a tweak to suit one person's workflow. Those belong in your own `CLAUDE.md` / `AGENTS.md`, or in a fork (skills.sh gives you an editable copy).
+2. **Fits the philosophy.** It does not match anything in [`.out-of-scope/`](./.out-of-scope/) or a past rejection, and it is not a config option, a harness-specific branch, or a tweak to suit one person's workflow. Those belong in your own `AGENTS.md` or `.kiro/steering/` files, or in your own clone: Kiro Crew loads the skills straight from the folders you list in `skills.extra_paths`, so the files in your clone are yours to edit.
 
 Size is irrelevant: a one-word fix and a rewrite face the same bar. Reactions and +1 comments do not count towards it.
 
 ## By bucket
 
-- **`engineering/`, `productivity/`, `in-progress/`**: the bar above.
+- **`engineering/`, `productivity/`**: the bar above. These are the two promoted buckets, the only folders Kiro Crew loads from this repo.
+- **`in-progress/`**: the bar above. These skills are not loaded through the two extra paths.
 - **`misc/`**: frozen and unmaintained. Every issue is closed. See [`frozen-misc-skills.md`](./.out-of-scope/frozen-misc-skills.md).
 - **New skills**: proposals and contributions are closed. If the behaviour composes from existing skills, it does not get a new one. See [`new-skills.md`](./.out-of-scope/new-skills.md).
 

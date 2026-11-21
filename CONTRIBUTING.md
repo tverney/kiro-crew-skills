@@ -14,6 +14,15 @@ Every issue is judged against the bar in [`SCOPE.md`](./SCOPE.md). Read it first
 
 Pull requests are open to collaborators only, so describe the fix in an issue instead.
 
+## Changing a skill (collaborators)
+
+[`AGENTS.md`](./AGENTS.md) holds the full rules. The ones a change most often breaks:
+
+- **Loading.** Kiro Crew loads only the two promoted buckets, through the `skills.extra_paths` entries `<repo>/skills/engineering` and `<repo>/skills/productivity`. A promoted skill sits directly inside its bucket, and its `name` equals its folder name.
+- **Frontmatter.** Only the keys Kiro Crew reads, listed in [`AGENTS.md`](./AGENTS.md). The skills here use `name`, `description` and `triggers`.
+- **Invocation.** A user-invoked skill's `description` begins with the marker, and the skill has no `triggers` and no `always: true`. A model-invoked skill's "Use when" clause is mirrored by `triggers`. See [`.agents/invocation.md`](./.agents/invocation.md).
+- **Checks.** Run `npm run check-frontmatter` and `npm test` before you push. CI runs both.
+
 ## Issues written with AI
 
 Agents are welcome to help, but you post the issue, so you own it:
@@ -22,4 +31,4 @@ Agents are welcome to help, but you post the issue, so you own it:
 - **Short.** If it does not fit on one screen, cut it.
 - **Repro first.** The steps that show the problem come before any analysis.
 - **No pasted specs.** No full proposals, plans, or rewritten `SKILL.md` files. Describe the problem; the fix is ours to design.
-- **Not your project's issues.** If your agent files the specs or tickets for your own project here, it has the wrong repo. Run `/setup-matt-pocock-skills` in your project.
+- **Not your project's issues.** If your agent files the specs or tickets for your own project here, it has the wrong repo. Run `$setup-matt-pocock-skills` in your project.

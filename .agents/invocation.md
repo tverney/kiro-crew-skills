@@ -2,24 +2,32 @@
 
 Every `SKILL.md` in this repo is a skill. The one axis that splits them is **invocation**, who can reach it:
 
-- **User-invoked**: reachable **only by the human typing its name**. Set `disable-model-invocation: true` in the frontmatter (Claude Code) and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` (Codex). The `description` is **human-facing**: a one-line summary read by a person browsing slash-commands. Strip trigger lists ("Use when the user says…").
-- **Model-invoked**: reachable by **model or user**. The default: omit `disable-model-invocation` and the `policy` block from `agents/openai.yaml`. The `description` is **model-facing** and keeps rich trigger phrasing ("Use when the user wants…, mentions…, asks for…") so auto-invocation fires. The test for whether a skill should stay model-invoked: _could the model usefully reach for this autonomously?_ (Reuse is the reason to extract a skill, not the test.)
+- **User-invoked**: reachable **only by the human typing its name**, as a `$<name>` token in a message. The `description` begins with the **marker**, this exact literal followed by one space:
 
-Each harness excludes a user-invoked skill from the model's reach in its own way, so nothing but the human can fire it: no other skill can. A user-invoked skill may invoke model-invoked skills, but it can never reach another user-invoked skill.
+  ```text
+  User-invoked only: run this skill only when the user names it.
+  ```
 
-Every skill also carries an `agents/openai.yaml` beside its `SKILL.md`. It holds Codex UI metadata: `interface.display_name` and `interface.short_description` for the skill picker, and, for user-invoked skills, the `policy.allow_implicit_invocation: false` that pairs with `disable-model-invocation`. Keep the two in sync: a skill is user-invoked in both harnesses or neither.
+  The literal is `USER_INVOKED_MARKER` in `scripts/lib/skill-rules.mjs`. The frontmatter has no `triggers` key and does not set `always` to `true`, which keeps the skill out of every path Kiro Crew uses to load a skill on its own (always-on injection, the trigger matcher and the skill selector). After the marker, the `description` is **human-facing**: a one-line summary read by a person browsing the skill list. Strip trigger lists ("Use when the user says…"). Because the marker contains `: `, write the whole `description` as a double-quoted YAML string, with single quotes for any quotation inside it.
+- **Model-invoked**: reachable by **model or user**. The default: no marker. The `description` is **model-facing** and keeps rich trigger phrasing in a "Use when" clause ("Use when the user wants…, mentions…, asks for…") so the agent picks the skill when a task fits. A description with a "Use when" clause also carries `triggers`: 1 to 10 comma-separated entries taken from that clause, each copied word for word, 1 to 60 characters long, unique ignoring case, and not starting with `!` or `=` (Kiro Crew gives both a special meaning). The test for whether a skill should stay model-invoked: _could the model usefully reach for this autonomously?_ (Reuse is the reason to extract a skill, not the test.)
 
-Bucket `README.md`s and the top-level `README.md` group entries into **User-invoked** and **Model-invoked**.
+The marker is a prose guard, not a mechanical block. Kiro Crew has no frontmatter key that stops automatic selection and still lets the human type `$<name>`: the one key that hides a skill from the agent, `repo_scope`, hides it from `$<name>` too. So a user-invoked skill still appears in the list of available skills Kiro Crew shows the agent, with the first 300 characters of its description, and the agent could read it from there. The marker sits at the very start of the description so it always falls inside those 300 characters and is the first thing the agent reads. The risk that an agent ignores it is accepted, because every mechanical alternative would also lock the human out.
+
+Nothing but the human fires a user-invoked skill: no other skill loads it. A user-invoked skill may load model-invoked skills, but it never loads another user-invoked skill.
+
+`npm run check-frontmatter` enforces both shapes. A description that begins with the marker fails if the file has a `triggers` key or sets `always` to `true`. A description without the marker that has a "Use when" clause fails if `triggers` is missing or breaks the rules above.
+
+Bucket `README.md`s and the top-level `README.md` group entries into **User-invoked** (descriptions that begin with the marker) and **Model-invoked** (every other description).
 
 ## Dependencies between them
 
-Dependencies are expressed as an explicit instruction to **call the Skill tool** with the named skill (`Call the Skill tool with "grilling"`), not deep `../other-skill/FILE.md` cross-references, and not a bare `/skill`-style mention left for the model to interpret. Naming the tool is what gets it fired: most harnesses expose skill invocation as a tool the model calls, and spelling that out gets a higher hit rate than dropping a `/name` into prose and hoping it's read as a command. Dropping the leading `/` also keeps this harness-neutral rather than less: a skill name on its own carries no assumption about which harness's trigger syntax it belongs to. Shared reference docs live inside the skill that owns them; other skills reach that material by calling the Skill tool with it, not by linking across folders.
+Dependencies are expressed as an explicit instruction to **load the named skill with Kiro Crew's `skill_search` tool** (`` Load the `grilling` skill with `skill_search(action='read', key='grilling')` ``), not deep `../other-skill/FILE.md` cross-references, and not a bare `$skill`-style mention left for the model to interpret. Naming the tool call is what gets the skill loaded: spelling out the call gets a higher hit rate than dropping a `$name` into prose and hoping it's read as a command. Shared reference docs live inside the skill that owns them; other skills reach that material by loading that skill, not by linking across folders.
 
-This is about **operative** instructions: a skill's own steps telling the agent to go run another skill right now. Router prose that just names skills for a human to pick from (`ask-matt`, bucket `README.md`s) isn't invoking anything, so it keeps `/skill`-style names as plain labels.
+This is about **operative** instructions: a skill's own steps telling the agent to go run another skill right now. Router prose that just names skills for a human to pick from (`ask-matt`, bucket `README.md`s) isn't invoking anything, so it keeps `$skill`-style names as plain labels.
 
-The Skill tool takes one skill per call. A step that needs two skills is two calls, not one call with two names: say so (`Call the Skill tool twice, for "grilling" and "domain-modeling"`), not "call it with X and Y," which reads as a single call taking both.
+`skill_search` reads one skill per call. A step that needs two skills is two calls, not one call with two names: say so (`` Load two skills: `grilling` with `skill_search(action='read', key='grilling')` and `domain-modeling` with `skill_search(action='read', key='domain-modeling')` ``), not "load X and Y," which reads as a single call taking both.
 
-This whole convention only holds when the named skill is **model-invoked**. A user-invoked skill can never be reached this way, full stop: per the invariant above, no other skill can call it, including by naming it to the Skill tool. When a step's precondition is a user-invoked skill (e.g. `setup-matt-pocock-skills`), phrase it as an instruction for the human to act on: "tell the user to run `/setup-matt-pocock-skills`", never as a Skill tool call.
+This whole convention only holds when the named skill is **model-invoked**. A user-invoked skill can never be reached this way, full stop: per the invariant above, no other skill loads it, including through `skill_search`. When a step's precondition is a user-invoked skill (e.g. `setup-matt-pocock-skills`), phrase it as an instruction for the human to act on: "tell the user to run `$setup-matt-pocock-skills`", never as a `skill_search` call.
 
 ## Passive vs active domain work
 
