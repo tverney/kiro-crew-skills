@@ -5,7 +5,11 @@ description: "User-invoked only: run this skill only when the user names it. Tur
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Before any step that touches tickets, read `docs/agents/issue-tracker.md` at the repo root and follow it for every ticket operation. If the file is missing or does not describe the operation you need, tell the user which entry is missing and that running `$setup-matt-pocock-skills` (or whichever setup skill wrote `docs/agents/`) records it, then stop that step without creating or changing anything. Never fall back to another tracker. If a recorded command is not installed or fails, tell the user which operation failed and which recorded system it targeted, and stop that step.
+
+Before applying a triage label, read `docs/agents/triage-labels.md` at the repo root and apply only the label string it maps to the canonical role you need. If the file is missing or has no row for that role, tell the user which entry is missing and that running `$setup-matt-pocock-skills` (or whichever setup skill wrote `docs/agents/`) records it, then stop that step without creating or changing anything. Never use a label the file does not record.
+
+Read both files before you publish, so a missing entry stops the step before any ticket exists.
 
 ## Process
 
@@ -15,7 +19,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it as the "publish to the issue tracker" section of `docs/agents/issue-tracker.md` describes. Apply the label `docs/agents/triage-labels.md` maps to the `ready-for-agent` role - no need for additional triage.
 
 <spec-template>
 

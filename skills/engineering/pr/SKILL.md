@@ -163,3 +163,7 @@ Execution-based evidence is A-tier. Test results, console output. Show the exact
 Describe whether it's a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
 
 The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.
+
+## Change proposal operations
+
+Writing the body needs no host. Before any step that touches a change proposal (reading an existing one's description, diff or comments, creating one with this body, or updating its description), read `docs/agents/code-review.md` at the repo root and follow it for every change proposal operation. If the file is missing or does not describe the operation you need, tell the user which entry is missing and that running `$setup-matt-pocock-skills` (or whichever setup skill wrote `docs/agents/`) records it, then stop that step without creating or changing anything and give the user the body to paste. Never fall back to another code review system. If a recorded command is not installed or fails, tell the user which operation failed and which recorded system it targeted, and stop that step.

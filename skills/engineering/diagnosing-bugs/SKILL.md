@@ -22,6 +22,8 @@ If the redacted output is not enough to diagnose the bug, say so and ask the use
 
 Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give up.**
 
+**Build and test commands.** When a loop builds the repo or runs its tests, read `docs/agents/toolchain.md` at the repo root if it exists, and run (or follow) the value its `Build command:` or `Test command:` line records. If the file or the line is missing, or the value is `none`, use the command the repo documents in its README, package scripts or Makefile, and continue. `$setup-matt-pocock-skills` can record these commands.
+
 ### Ways to construct one, in roughly this order
 
 1. **Failing test** at whatever seam reaches the bug: unit, integration, e2e.
