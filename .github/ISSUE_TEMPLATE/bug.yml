@@ -7,7 +7,7 @@ body:
       value: |
         Keep it short and put the repro first. If an agent wrote this for you, cut it down to the repro before you post. See [CONTRIBUTING.md](https://github.com/mattpocock/skills/blob/main/CONTRIBUTING.md).
 
-        Bugs in `skills/misc/` are not fixed (see [`.out-of-scope/frozen-misc-skills.md`](https://github.com/mattpocock/skills/blob/main/.out-of-scope/frozen-misc-skills.md)). Installer problems with `npx skills` belong at skills.sh.
+        Bugs in `skills/misc/` are not fixed (see [`.out-of-scope/frozen-misc-skills.md`](https://github.com/mattpocock/skills/blob/main/.out-of-scope/frozen-misc-skills.md)). Problems in Kiro Crew itself, rather than in a skill's text, belong with Kiro Crew.
   - type: input
     id: skill
     attributes:
@@ -18,16 +18,16 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version or commit
-      description: The plugin version, or the commit SHA you installed from. Many bugs are already fixed on `main`.
-      placeholder: 1.3.1, or 4588b32
+      label: Commit
+      description: The commit SHA your clone is on, from `git rev-parse --short HEAD`. Many bugs are already fixed on `main`.
+      placeholder: 4588b32
     validations:
       required: true
   - type: input
-    id: harness
+    id: kiro-crew
     attributes:
-      label: Harness and version
-      description: e.g. Claude Code 2.3.1, Codex CLI 0.40, Cursor. Say how you installed (plugin or skills.sh).
+      label: Kiro Crew version
+      description: e.g. 0.13.0. Say how the skills are loaded, usually the entries you list in `skills.extra_paths` in `~/.kiro/crew/config.json`.
     validations:
       required: true
   - type: input

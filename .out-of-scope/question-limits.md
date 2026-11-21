@@ -1,6 +1,6 @@
 # Hard limits on the number of questions during grilling
 
-The `/grill-me` skill (and grilling sessions inside other skills) does not enforce a maximum number of questions. Requests to add a configurable cap or hard ceiling are out of scope.
+The `$grill-me` skill (and grilling sessions inside other skills) does not enforce a maximum number of questions. Requests to add a configurable cap or hard ceiling are out of scope.
 
 ## Why this is out of scope
 
@@ -15,4 +15,4 @@ Adding a hard cap would also conflate two different failure modes: a model that 
 
 ## Prior requests
 
-- #44: "Codex just asked me 200 questions"
+- #44: an agent asked 200 questions in one grilling session

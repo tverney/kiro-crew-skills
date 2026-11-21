@@ -33,7 +33,7 @@ body:
     id: observed
     attributes:
       label: What went wrong
-      description: The real session where the skill fell short. What you ran, what it did, and why that was a problem. Include harness and model.
+      description: The real session where the skill fell short. What you ran, what it did, and why that was a problem. Include your Kiro Crew version and model.
     validations:
       required: true
   - type: textarea
