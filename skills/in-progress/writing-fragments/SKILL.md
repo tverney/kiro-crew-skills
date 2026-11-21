@@ -1,7 +1,6 @@
 ---
 name: writing-fragments
-description: "Writing, explore: mine raw fragments, no structure yet."
-disable-model-invocation: true
+description: "User-invoked only: run this skill only when the user names it. Writing, explore: mine raw fragments, no structure yet."
 ---
 
 <what-to-do>

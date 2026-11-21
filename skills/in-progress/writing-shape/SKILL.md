@@ -1,7 +1,6 @@
 ---
 name: writing-shape
-description: "Writing, exploit: shape raw material into an article, paragraph by paragraph."
-disable-model-invocation: true
+description: "User-invoked only: run this skill only when the user names it. Writing, exploit: shape raw material into an article, paragraph by paragraph."
 ---
 
 <what-to-do>

@@ -1,7 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-disable-model-invocation: true
+description: "User-invoked only: run this skill only when the user names it. Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick."
 ---
 
 # Improve Codebase Architecture
