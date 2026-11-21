@@ -26,3 +26,5 @@ jobs:
 
       - name: Check frontmatter
         run: npm run check-frontmatter
+      - name: Run tests
+        run: npm test
