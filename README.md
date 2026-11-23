@@ -217,3 +217,9 @@ General workflow tools, not code-specific.
 
 - **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved.
 - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**: Writing documents for agents: skills, `AGENTS.md`, Kiro steering files, and any doc an agent reaches by a pointer.
+
+### Agents
+
+Custom agents for kiro-cli and Kiro Crew, built on the skills above. Agents are not loaded through `skills.extra_paths`: each one has its own installer.
+
+- **[github-reviewer](./agents/github-reviewer/README.md)**: Review a GitHub pull request with `code-review` and leave its numbered comments in a pending review that you submit yourself. Install it with `node agents/github-reviewer/install.mjs`.

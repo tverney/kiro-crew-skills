@@ -12,6 +12,8 @@ Every skill in `engineering/` or `productivity/` must have an entry in the top-l
 
 Load instructions are copied verbatim from [.agents/install-block.md](./.agents/install-block.md). To print the two extra path entries for a clone, run `scripts/print-extra-paths.sh`: it prints the absolute paths of that clone's `skills/engineering` and `skills/productivity` and writes nothing. A `git pull` is the whole update: Kiro Crew picks up added, changed, renamed and removed skills on its next scan, so nothing needs re-running after adding, removing, or renaming a skill.
 
+Custom agents live in `agents/<name>/`, outside the skill buckets, so Kiro Crew never loads them as skills. Each one has a `README.md`, a `<name>.template.json` with path placeholders, and an `install.mjs` that writes `~/.kiro/agents/<name>.json` for the clone it runs from. Unlike a skill, an agent may target one code host. Each agent has an entry under **Agents** in the top-level `README.md`.
+
 Frontmatter uses only the keys Kiro Crew reads: `name`, `description`, `triggers`, `inject_on_trigger`, `always`, `inclusion`, `repo_scope`, `kind` and `version` (`ALLOWED_KEYS` in `scripts/lib/skill-rules.mjs`). The skills here use `name`, `description` and `triggers`. Run `npm run check-frontmatter` after touching any `SKILL.md`; pass a directory (`npm run check-frontmatter -- <dir>`) to check the skills under it as one bucket. Run `npm test` after touching `scripts/`. CI runs both.
 
 Each skill entry in the top-level `README.md` must link the skill name to its `SKILL.md`.
