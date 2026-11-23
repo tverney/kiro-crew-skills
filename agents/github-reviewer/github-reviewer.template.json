@@ -1,0 +1,45 @@
+{
+  "name": "github-reviewer",
+  "description": "Reviews a GitHub pull request with the code-review skill and leaves its numbered comments in a pending review for you to submit.",
+  "prompt": "{{PROMPT}}",
+  "tools": ["read", "grep", "glob", "write", "shell"],
+  "allowedTools": ["fs_read", "grep", "glob"],
+  "toolsSettings": {
+    "fs_write": {
+      "allowedPaths": ["{{REVIEWS}}/**"]
+    },
+    "shell": {
+      "allowedCommands": [
+        "gh pr (view|diff|checkout) .*",
+        "gh repo (view|clone) .*",
+        "gh issue view .*",
+        "gh api .*",
+        "gh auth status.*",
+        "git .*",
+        "cd .* && gh pr checkout .*"
+      ]
+    }
+  },
+  "resources": [
+    "file://{{REPO}}/agents/github-reviewer/COMMENT-FORMAT.md",
+    "skill://{{REPO}}/skills/engineering/code-review/SKILL.md"
+  ],
+  "hooks": {
+    "agentSpawn": [
+      { "command": "mkdir -p '{{REVIEWS}}/checkouts'", "timeout_ms": 10000 }
+    ],
+    "preToolUse": [
+      {
+        "matcher": "execute_bash",
+        "command": "bash '{{REPO}}/agents/github-reviewer/pending-review-guard.sh'",
+        "timeout_ms": 10000
+      }
+    ],
+    "userPromptSubmit": [
+      {
+        "command": "date '+Current local time: %Y-%m-%d %H:%M:%S %Z. Review file stamp: %Y%m%d_%H%M%S'",
+        "timeout_ms": 10000
+      }
+    ]
+  }
+}
