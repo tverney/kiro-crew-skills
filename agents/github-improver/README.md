@@ -5,13 +5,13 @@
 1. clones the repository into your work folder, reads its contributing guide, glossary and ADRs, and finds its install, build and test commands;
 2. runs the tests on the default branch as a baseline;
 3. scans for **deepening opportunities** with this repo's [`improve-codebase-architecture`](../../skills/engineering/improve-codebase-architecture/SKILL.md) and [`codebase-design`](../../skills/engineering/codebase-design/SKILL.md) skills, and for **DRY opportunities** with [`DRY.md`](DRY.md): one rule, switch or definition written out in several places, backed by drift, co-change history or three or more copies;
-4. writes every candidate to a report in your work folder, rated `Strong`, `Worth exploring` or `Speculative`;
+4. writes every candidate to a report in your work folder, rated `Strong`, `Worth exploring` or `Speculative`, and ordered by **impact**: how many fewer files a change the history keeps making (such as adding an AWS operation) would touch, times how often it happened in the last year;
 5. implements up to two `Strong` candidates, one branch each: tests at the seam first with [`tdd`](../../skills/engineering/tdd/SKILL.md), then the change, then a self-review with [`code-review`](../../skills/engineering/code-review/SKILL.md);
 6. pushes each branch as `improve/<name>` and opens it as a **draft pull request**, with a body from the [`pr`](../../skills/engineering/pr/SKILL.md) skill.
 
 You review each draft, mark it ready and merge it yourself. The agent never does.
 
-Each pull request holds one candidate, keeps the behaviour (the tests pass before and after), adds no dependency, and stays within about 150 lines of production code and 150 lines of tests. You never have more than three of its pull requests open in one repository.
+Each pull request holds one candidate, or one slice of a larger candidate that stands on its own; once you merge a slice, the next run continues with the next one. Every pull request changes code: stale comments go in the report, never in a pull request of their own. It keeps the behaviour (the tests pass before and after), adds no dependency, and stays within about 150 lines of production code and 150 lines of tests. It may change an interface inside the repository when it updates every caller in the same pull request, but never what the repository publishes, such as a published package's API, CLI flags, endpoints or file formats. You never have more than three of its pull requests open in one repository.
 
 ## Files
 
@@ -46,7 +46,7 @@ Send a repository, optionally with a direction or an option:
 | `octo-org/widgets, focus on src/billing` | The same, scanning only that area. |
 | `octo-org/widgets report only` | Scan and write the report, open nothing. |
 | `octo-org/widgets up to 1 pull request` | Open at most one (three at most). |
-| `octo-org/widgets implement #4` | Implement candidate 4 of the latest report, whatever its rating. |
+| `octo-org/widgets implement #4` | Implement the next slice of candidate 4 of the latest report, whatever its rating. |
 
 From kiro-cli: `kiro-cli chat --agent github-improver`, then send the request. One shot: `kiro-cli chat --agent github-improver --no-interactive "octo-org/widgets"`.
 
@@ -81,6 +81,10 @@ Install, build and test commands are not on the agent's allowed list, so they as
 
    It blocks every other GitHub write, including `gh pr ready`, `merge`, `edit`, `comment` and `review`, `gh api` writes and `graphql`, force pushes, deleting a branch, pushing another branch or to another remote, `git config` writes, `git remote` changes, `git -c`, skipping hooks, reading the token, and direct calls to `api.github.com`. It also blocks a `git push` or `gh` call it cannot read as its own command, such as one inside a script string.
 2. **Prompt.** `PROMPT.md` forbids marking a pull request ready, merging it or touching anyone else's branch, and limits each run to two pull requests and each repository to three open ones.
+
+After you change `PROMPT.md`, run the installer again with `--force`, then choose **Add abilities** and pick `github-improver` again in the Bot's editor: a Bot keeps its own copy of the agent's directions. `DRY.md`, `REPORT-FORMAT.md` and the skills are read from your clone at run time, so a `git pull` is enough for them.
+
+If **Add abilities** says the agent's hooks "can't be kept exactly", the file was rewritten into kiro-cli's universal format (`kiro-cli agent upgrade`), which stores hooks as a list. Run the installer again with `--force`, and don't upgrade the file.
 3. **Writes.** The agent's only file writes that run without asking are in the work folder.
 
 What the guarantees do not cover:

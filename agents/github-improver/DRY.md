@@ -6,7 +6,7 @@ Use this brief alongside the friction questions of `improve-codebase-architectur
 
 ## What is duplication
 
-- **One rule in several places**: a validation, limit, formula, regular expression, status list or magic number written out in more than one module.
+- **One rule in several places**: a validation, limit, formula, regular expression, status list or magic number written out in the code of more than one module.
 - **Repeated switches**: the same `switch` or `if` cascade on the same type or field in several places.
 - **Parallel definitions that must stay in step**: a type and its schema, an enum and its labels, routes and the links to them, one config key read and defaulted in several files.
 - **Copies that drifted**: a block copied once and then fixed or extended in only one place. This is the strongest signal.
@@ -19,6 +19,7 @@ Use this brief alongside the friction questions of `improve-codebase-architectur
 - **Duplication across a deliberate seam**: each service's own request types, a copy kept so a package needs no new dependency, vendored files, generated code.
 - **Test code**: a test may repeat its setup so it reads on its own. Extract a test helper only when the repetition hides what each test checks.
 - **Two copies with no drift and no shared history**: wait for the third (the rule of three).
+- **Facts restated in comments or documentation**: a count, a list or a description in a comment that the code already states. It goes stale, but fixing it changes no code: list it under **Stale comments** in the report, never as a candidate. When the stale comment points at real duplication in the code (the same list kept by hand in several modules), the candidate is that code duplication.
 
 ## Evidence
 
