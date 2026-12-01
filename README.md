@@ -223,3 +223,4 @@ General workflow tools, not code-specific.
 Custom agents for kiro-cli and Kiro Crew, built on the skills above. Agents are not loaded through `skills.extra_paths`: each one has its own installer.
 
 - **[github-reviewer](./agents/github-reviewer/README.md)**: Review a GitHub pull request with `code-review` and leave its numbered comments in a pending review that you submit yourself. Install it with `node agents/github-reviewer/install.mjs`.
+- **[github-improver](./agents/github-improver/README.md)**: Scan a GitHub repository for deepening and DRY opportunities with `improve-codebase-architecture` and `codebase-design`, then open the strongest as draft pull requests, built test-first with `tdd` and self-reviewed with `code-review`. You mark them ready and merge them yourself. Install it with `node agents/github-improver/install.mjs`.

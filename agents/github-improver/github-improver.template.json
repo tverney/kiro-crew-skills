@@ -1,0 +1,50 @@
+{
+  "name": "github-improver",
+  "description": "Finds deepening and DRY opportunities in a GitHub repository with the improve-codebase-architecture and codebase-design skills, and opens each fix as a draft pull request for you to review.",
+  "prompt": "{{PROMPT}}",
+  "tools": ["read", "grep", "glob", "write", "shell"],
+  "allowedTools": ["fs_read", "grep", "glob"],
+  "toolsSettings": {
+    "fs_write": {
+      "allowedPaths": ["{{WORK}}/**"]
+    },
+    "shell": {
+      "allowedCommands": [
+        "gh pr (view|diff|list|status|checks|create) .*",
+        "gh repo (view|clone) .*",
+        "gh issue (view|list) .*",
+        "gh run (view|list) .*",
+        "gh api .*",
+        "gh auth status.*",
+        "git .*"
+      ]
+    }
+  },
+  "resources": [
+    "file://{{REPO}}/agents/github-improver/DRY.md",
+    "file://{{REPO}}/agents/github-improver/REPORT-FORMAT.md",
+    "skill://{{REPO}}/skills/engineering/improve-codebase-architecture/SKILL.md",
+    "skill://{{REPO}}/skills/engineering/codebase-design/SKILL.md",
+    "skill://{{REPO}}/skills/engineering/tdd/SKILL.md",
+    "skill://{{REPO}}/skills/engineering/code-review/SKILL.md",
+    "skill://{{REPO}}/skills/engineering/pr/SKILL.md"
+  ],
+  "hooks": {
+    "agentSpawn": [
+      { "command": "mkdir -p '{{WORK}}/checkouts' '{{WORK}}/logs'", "timeout_ms": 10000 }
+    ],
+    "preToolUse": [
+      {
+        "matcher": "execute_bash",
+        "command": "bash '{{REPO}}/agents/github-improver/draft-pr-guard.sh'",
+        "timeout_ms": 10000
+      }
+    ],
+    "userPromptSubmit": [
+      {
+        "command": "date '+Current local time: %Y-%m-%d %H:%M:%S %Z. Report file stamp: %Y%m%d_%H%M%S'",
+        "timeout_ms": 10000
+      }
+    ]
+  }
+}
