@@ -1,0 +1,61 @@
+{
+  "name": "github-ux-designer",
+  "description": "Turns screenshots of a flow into shadcn/ui code and unifies a GitHub repository's UI with shadcn/ui, using the shadcn skill and the UX/UI kit doctrine, and opens each change as a draft pull request for you to review.",
+  "prompt": "{{PROMPT}}",
+  "tools": ["read", "grep", "glob", "write", "shell", "web_fetch"],
+  "allowedTools": ["fs_read", "grep", "glob", "web_fetch"],
+  "toolsSettings": {
+    "fs_write": {
+      "allowedPaths": ["{{WORK}}/**"]
+    },
+    "shell": {
+      "allowedCommands": [
+        "gh pr (view|diff|list|status|checks|create) .*",
+        "gh repo (view|clone) .*",
+        "gh issue (view|list) .*",
+        "gh run (view|list) .*",
+        "gh api .*",
+        "gh auth status.*",
+        "git .*",
+        "npx shadcn@latest (info|docs|search|view|add) .*",
+        "pnpm dlx shadcn@latest (info|docs|search|view|add) .*",
+        "bunx --bun shadcn@latest (info|docs|search|view|add) .*",
+        "node {{REPO}}/agents/github-ux-designer/capture\\.mjs .*",
+        "python3 {{KIT}}/scripts/(lint_hardcodes|check_no_emoji)\\.py .*",
+        "node {{KIT}}/scripts/lint_intent\\.mjs .*"
+      ]
+    }
+  },
+  "resources": [
+    "file://{{REPO}}/agents/github-ux-designer/UI-BRIEF.md",
+    "file://{{REPO}}/agents/github-improver/REPORT-FORMAT.md",
+    "skill://{{SHADCN}}/SKILL.md",
+    "skill://{{KIT_SKILLS}}/design-doctrine/SKILL.md",
+    "skill://{{KIT_SKILLS}}/image-to-code/SKILL.md",
+    "skill://{{KIT_SKILLS}}/redesign/SKILL.md",
+    "skill://{{KIT_SKILLS}}/ux-writing/SKILL.md",
+    "skill://{{KIT_SKILLS}}/a11y-audit/SKILL.md",
+    "skill://{{KIT_SKILLS}}/design-review/SKILL.md",
+    "skill://{{REPO}}/skills/engineering/tdd/SKILL.md",
+    "skill://{{REPO}}/skills/engineering/code-review/SKILL.md",
+    "skill://{{REPO}}/skills/engineering/pr/SKILL.md"
+  ],
+  "hooks": {
+    "agentSpawn": [
+      { "command": "mkdir -p '{{WORK}}/checkouts' '{{WORK}}/captures' '{{WORK}}/inbox' '{{WORK}}/logs'", "timeout_ms": 10000 }
+    ],
+    "preToolUse": [
+      {
+        "matcher": "execute_bash",
+        "command": "bash '{{REPO}}/agents/github-improver/draft-pr-guard.sh' ux",
+        "timeout_ms": 10000
+      }
+    ],
+    "userPromptSubmit": [
+      {
+        "command": "date '+Current local time: %Y-%m-%d %H:%M:%S %Z. Report file stamp: %Y%m%d_%H%M%S'",
+        "timeout_ms": 10000
+      }
+    ]
+  }
+}

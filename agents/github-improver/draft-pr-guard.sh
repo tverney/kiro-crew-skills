@@ -1,13 +1,19 @@
 #!/bin/bash
-# preToolUse guard for the github-improver agent: GitHub writes are limited to pushing
-# improve/ branches to origin and opening draft pull requests from them. Reads the hook
+# preToolUse guard shared by the github-improver and github-ux-designer agents: GitHub
+# writes are limited to pushing <prefix>/ branches to origin and opening draft pull
+# requests from them, and a server may not bind to every interface. The branch prefix is
+# the first argument (default: improve). Reads the hook
 # event JSON on stdin and checks the shell command in it. Exit 2 blocks the command and
 # shows stderr to the agent; exit 0 lets it run. Compatible with bash 3.2.
 
+prefix=${1:-improve}
+case "$prefix" in
+  '' | -* | *[!a-z0-9-]*) printf 'Draft-PR guard: invalid branch prefix %s.\n' "$prefix" >&2; exit 2 ;;
+esac
 payload=$(cat)
 
 block() {
-  printf 'GitHub improver: %s Push only improve/<name> branches to origin and open only draft pull requests; the user marks them ready and merges.\n' "$1" >&2
+  printf 'Draft-PR guard: %s Push only %s/<name> branches to origin and open only draft pull requests; the user marks them ready and merges.\n' "$1" "$prefix" >&2
   exit 2
 }
 
@@ -55,6 +61,13 @@ if has 'api\.github\.com|uploads\.github\.com|GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRIS
 fi
 has '--no-verify' && block "--no-verify is blocked: fix what the hook reports instead."
 
+# Dev servers bind to loopback only: 0.0.0.0, :: or a bare Vite --host would expose them.
+if has '(^|[[:space:]])(HOST|HOSTNAME)=(0\.0\.0\.0|::|\[::\]|\*)([[:space:]]|$)' ||
+  has '(--host(name)?|-H)([[:space:]]+|=)(0\.0\.0\.0|::|\[::\]|\*)([[:space:]]|$)' ||
+  has '(^|[[:space:]])--host([[:space:]]*$|[[:space:]]+-)'; then
+  block "Binding a server to every interface is blocked: use 127.0.0.1."
+fi
+
 # Splits the command into simple commands, one per line, with their words separated
 # by \037 and shell quotes removed. The string after a -c flag or eval is split too.
 segments() {
@@ -98,7 +111,7 @@ segments() {
   '
 }
 
-is_improve_branch() { printf '%s' "$1" | grep -Eq '^improve/[A-Za-z0-9._/-]+$' && ! printf '%s' "$1" | grep -q '\.\.'; }
+is_own_branch() { printf '%s' "$1" | grep -Eq "^$prefix/[A-Za-z0-9._/-]+\$" && ! printf '%s' "$1" | grep -q '\.\.'; }
 upper() { printf '%s' "$1" | tr '[:lower:]' '[:upper:]'; }
 
 pushes=0
@@ -116,13 +129,13 @@ check_push() {
           [ "$a" = origin ] || block "git push to $a is blocked: push to origin."
           remote=$a
         else
-          is_improve_branch "$a" || block "Pushing $a is blocked."
+          is_own_branch "$a" || block "Pushing $a is blocked."
           refs=$((refs + 1))
         fi
         ;;
     esac
   done
-  [ "$refs" -gt 0 ] || block "Name the branch: git push -u origin improve/<name>."
+  [ "$refs" -gt 0 ] || block "Name the branch: git push -u origin $prefix/<name>."
   pushes=$((pushes + 1))
 }
 
@@ -183,7 +196,7 @@ check_pr_create() {
     [ $# -gt 0 ] && shift
   done
   [ "$draft" = yes ] || block "gh pr create needs --draft."
-  is_improve_branch "$head" || block "gh pr create needs --head improve/<name>."
+  is_own_branch "$head" || block "gh pr create needs --head $prefix/<name>."
   [ "$body" = yes ] || block "Pass the body with --body-file <file>."
 }
 

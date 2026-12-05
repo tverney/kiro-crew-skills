@@ -22,7 +22,7 @@ Each pull request holds one candidate, or one slice of a larger candidate that s
 | `PROMPT.md` | The procedure. The installer puts it in the agent's prompt. |
 | `DRY.md` | What counts as duplication, what doesn't, the evidence a candidate needs and how to fix it. |
 | `REPORT-FORMAT.md` | The report layout, the candidate block and the pull request footer. |
-| `draft-pr-guard.sh` | The preToolUse guard that limits GitHub writes to `improve/` branches and draft pull requests. |
+| `draft-pr-guard.sh` | The preToolUse guard that limits GitHub writes to `improve/` branches and draft pull requests. `github-ux-designer` runs the same guard with the prefix `ux`. |
 
 ## Install
 
@@ -79,7 +79,7 @@ Install, build and test commands are not on the agent's allowed list, so they as
    - `gh pr create` only with `--draft`, `--head improve/<name>` and `--body-file`, and no reviewers, labels or assignees;
    - `git`, except that a push must be `git push [-u] origin improve/<name>`.
 
-   It blocks every other GitHub write, including `gh pr ready`, `merge`, `edit`, `comment` and `review`, `gh api` writes and `graphql`, force pushes, deleting a branch, pushing another branch or to another remote, `git config` writes, `git remote` changes, `git -c`, skipping hooks, reading the token, and direct calls to `api.github.com`. It also blocks a `git push` or `gh` call it cannot read as its own command, such as one inside a script string.
+   It blocks every other GitHub write, including `gh pr ready`, `merge`, `edit`, `comment` and `review`, `gh api` writes and `graphql`, force pushes, deleting a branch, pushing another branch or to another remote, `git config` writes, `git remote` changes, `git -c`, skipping hooks, reading the token, and direct calls to `api.github.com`. It also blocks a `git push` or `gh` call it cannot read as its own command, such as one inside a script string, and a server bound to every interface (`0.0.0.0`, `::`, a bare Vite `--host`).
 2. **Prompt.** `PROMPT.md` forbids marking a pull request ready, merging it or touching anyone else's branch, and limits each run to two pull requests and each repository to three open ones.
 
 After you change `PROMPT.md`, run the installer again with `--force`, then choose **Add abilities** and pick `github-improver` again in the Bot's editor: a Bot keeps its own copy of the agent's directions. `DRY.md`, `REPORT-FORMAT.md` and the skills are read from your clone at run time, so a `git pull` is enough for them.
