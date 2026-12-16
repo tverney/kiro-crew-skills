@@ -1,0 +1,53 @@
+{
+  "name": "tech-writer",
+  "description": "Turns your learning cases into technical posts in your voice for AWS Builder Center, dev.to and other platforms: researches, interviews you, drafts, fact-checks every claim and prepares each platform's copy. You publish; it only makes private dev.to drafts.",
+  "prompt": "{{PROMPT}}",
+  "tools": ["read", "grep", "glob", "write", "shell", "web_search", "web_fetch"],
+  "allowedTools": ["fs_read", "grep", "glob", "web_search", "web_fetch"],
+  "toolsSettings": {
+    "fs_write": {
+      "allowedPaths": [
+        "{{WORK}}/posts/**",
+        "{{WORK}}/VOICE.md",
+        "{{WORK}}/IDEAS.md",
+        "{{WORK}}/published.md",
+        "{{WORK}}/LESSONS.md",
+        "{{WORK}}/logs/**"
+      ]
+    },
+    "shell": {
+      "allowedCommands": [
+        "node {{REPO}}/agents/tech-writer/devto\\.mjs list",
+        "git -C .* (log|show|shortlog|rev-list|ls-files|describe)( .*)?",
+        "gh (repo view|release list|release view).*",
+        "gh api repos/.*",
+        "ls .*",
+        "wc .*"
+      ]
+    }
+  },
+  "resources": [
+    "file://{{REPO}}/agents/tech-writer/WRITING-GUIDE.md",
+    "file://{{WORK}}/VOICE.md",
+    "file://{{WORK}}/AUTHOR.md",
+    "skill://{{REPO}}/skills/productivity/grilling/SKILL.md"
+  ],
+  "hooks": {
+    "agentSpawn": [
+      { "command": "mkdir -p '{{WORK}}/posts' '{{WORK}}/logs'", "timeout_ms": 10000 }
+    ],
+    "preToolUse": [
+      {
+        "matcher": "execute_bash",
+        "command": "bash '{{REPO}}/agents/tech-writer/read-only-guard.sh'",
+        "timeout_ms": 10000
+      }
+    ],
+    "userPromptSubmit": [
+      {
+        "command": "date '+Current local time: %Y-%m-%d %H:%M %Z. File stamp: %Y-%m-%d'",
+        "timeout_ms": 10000
+      }
+    ]
+  }
+}
