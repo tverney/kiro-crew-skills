@@ -40,7 +40,7 @@ It asks one section at a time, leads each with the recommended answer, and skips
 | **A3** | Build and test commands | the commands from the first build file it finds (`package.json`, `Makefile`, `Cargo.toml` and so on), or `none` | always |
 | **A4** | Deployment | how to check deployment status and how to start one; it proposes `none`, and no skill reads these yet | always |
 | **B** | Triage labels | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is loaded |
-| **C** | Domain docs | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root | only if it spots monorepo signals, and then it offers a multi-context `GLOSSARY-MAP.md` |
+| **C** | Domain docs | single-context: one `GLOSSARY.md` plus `docs/adr/` at the root | only if it finds several bounded contexts, and then it offers a multi-context `GLOSSARY-MAP.md` |
 
 The tracker options:
 

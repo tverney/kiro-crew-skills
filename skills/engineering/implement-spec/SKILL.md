@@ -18,7 +18,7 @@ The goal is the entire spec implemented on a single **integration branch**, with
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
 
-Hand each piece of work below to a worker with Kiro Crew's `spawn_run` tool: `task` for one worker, or a `tasks` array to start a parallel wave. Each worker starts with a fresh context window and does not inherit this conversation, so its task text must name everything it needs, including the absolute path it works in. `spawn_run` returns immediately, and each worker's report arrives later as a completion event in this conversation.
+Delegate all hands-on work, including debugging, to workers, so your own context lasts the whole spec. Hand each piece of work below to a worker with Kiro Crew's `spawn_run` tool: `task` for one worker, or a `tasks` array to start a parallel wave. Each worker starts with a fresh context window and does not inherit this conversation, so its task text must name everything it needs, including the absolute path it works in. `spawn_run` returns immediately, and each worker's report arrives later as a completion event in this conversation.
 
 Communication to and from workers should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers. Set `include_memory: false` when the task text and its pointers fully specify the work.
 
@@ -43,6 +43,6 @@ Dispatch **implementer workers** for every ticket on the frontier at once, in on
 
 7. Once all tickets are complete, load the `code-review` skill with `skill_search(action='read', key='code-review')` and run it on the integration branch. Fix all issues raised by the code review in a single fresh **implementer worker**.
 
-8. Build the integration branch with the recorded build command and run the full suite with the recorded test command. Then, if a draft change proposal exists, mark it ready for review with the operation in `docs/agents/code-review.md`. Otherwise, close each ticket with the close operation in `docs/agents/issue-tracker.md`, and report the integration branch.
+8. Build the integration branch with the recorded build command and run the full suite with the recorded test command. Then, if a draft change proposal exists, rewrite its description with the update operation in `docs/agents/code-review.md` (keeping the closing references), comment the code review's reports on it with the comment operation, and mark it ready for review with the mark-ready operation. Otherwise, close each ticket with the close operation in `docs/agents/issue-tracker.md`, and report the integration branch.
 
 9. Clean up all **implementer worker** worktrees.
