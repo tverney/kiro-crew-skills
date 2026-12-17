@@ -25,19 +25,19 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 - `git remote -v` and `.git/config`: is this a git repo, and which host does each remote point at? Note whether a host is `github.com`, is `gitlab.com` or contains `gitlab`, or is neither.
 - `AGENTS.md` at the repo root: does it exist? Is there already an `## Agent skills` section in it?
-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`. The move happens in the write step, with everything else.
+- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists and is a glossary of domain terms (not, say, an agent instructions file), offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`. The move happens in the write step, with everything else.
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist? If `docs/agents/` already has host config files, follow the [re-run path](#re-run-path) below in place of step 2.
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Build files at the repo root: `package.json` and its `scripts`, `Makefile`, `Cargo.toml`, `go.mod`, `pyproject.toml`, Gradle (`build.gradle`, `build.gradle.kts`), Maven (`pom.xml`). Section A3 proposes commands from them.
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
+- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
 ### 2. Present findings and ask
 
 Summarise what's present and what's missing. Then take the sections in order: A1, A2, A3, A4, B, C. Ask the user each question directly. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip a section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip a section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's only one bounded context).
 
 **Section A1: Code review system.**
 
@@ -69,7 +69,7 @@ Offer exactly these three:
 
 When a remote matched a host in A1, recommend the issue tracker on the same host as the code review system the user chose. When no remote matched, recommend local markdown.
 
-The GitHub and GitLab seeds carry a "PRs as a request surface" flag ("MRs" on GitLab), defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
+The GitHub and GitLab seeds carry a "PRs as a request surface" flag ("MRs" on GitLab), defaulted **off**. Leave it off: a user who wants external PRs in the triage queue can flip the flag in the file later.
 
 A user who tracks work somewhere else picks local markdown and rewrites `docs/agents/issue-tracker.md` by hand afterwards, or uses a setup skill that offers their tracker. Either way the file follows the [extension point](./host-config-format.md#extension-point) in the format document.
 
@@ -114,7 +114,7 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 **Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
 
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
+Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
 
 ### 3. Show the draft and confirm
 
@@ -174,6 +174,8 @@ The block, in the shape the format document's [pointer block](./host-config-form
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
 ```
 
+On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
+
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
 ### 5. Done
@@ -224,7 +226,7 @@ Ask the question for each named choice as step 2 describes it, in the order A1, 
 - When A1 isn't asked, A2 recommends the issue tracker on the same host as the recorded code review system when that is GitHub or GitLab, and local markdown otherwise.
 - Run the reachability check only for a GitHub or GitLab choice made on this run.
 - In A3 and A4, show the recorded value beside each proposal, so the user can keep it.
-- When the user names domain docs, ask Section C's question even without monorepo signals. Recommend single-context unless exploration found them.
+- When the user names domain docs, ask Section C's question even when exploration found one bounded context. Recommend single-context unless it found several.
 - When `toolchain.md` is missing, naming either A3 or A4 asks both, because a new `toolchain.md` needs all four lines.
 
 ### Draft, confirm and write
